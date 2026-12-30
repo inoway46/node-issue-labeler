@@ -1,0 +1,43 @@
+name: Label Bug Reports
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  label:
+    if: contains(github.event.issue.body, '### Subsystem')
+    runs-on: ubuntu-slim
+    timeout-minutes: 360
+    steps:
+      - name: Add subsystem labels
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: |
+            const body = context.payload.issue.body.replaceAll('\r\n', '\n');
+            // Read only the dropdown response, not the free-form details.
+            const match = body.match(/^### Subsystem\n\n(.+)\n\n### Additional subsystem details$/m);
+            if (!match || match[1] === '_No response_' || match[1] === 'Other') return;
+
+            // The issue body is editable. Only use labels from the repository.
+            const { data } = await github.rest.repos.getContent({
+              ...context.repo,
+              path: '.github/subsystem-labels.json',
+              ref: context.sha,
+            });
+            const subsystems = JSON.parse(Buffer.from(data.content, 'base64').toString());
+            const selected = new Set(match[1].split(',').map((name) => name.trim()));
+            const labels = subsystems
+              .filter(({ issue, label }) => issue && selected.has(issue === true ? label : issue))
+              .map(({ label }) => label);
+            if (!labels.length) return;
+
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.issue.number,
+              labels,
+            });
