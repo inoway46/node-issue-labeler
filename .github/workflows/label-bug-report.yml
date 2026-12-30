@@ -11,29 +11,43 @@ permissions:
 jobs:
   label:
     if: contains(github.event.issue.body, '### Subsystem')
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
+      - name: Read subsystem options from the bug report form
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/.github/ISSUE_TEMPLATE/1-bug-report.yml?ref=$GITHUB_SHA" |
+            yq -e -o=json '.body[] | select(.attributes.label == "Subsystem") | .attributes.options' > subsystems.json
+
       - name: Add subsystem labels
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const body = context.payload.issue.body.replaceAll('\r\n', '\n');
             // Read only the dropdown response, not the free-form details.
-            const match = body.match(/^### Subsystem\n\n(.+)\n\n### Additional subsystem details$/m);
-            if (!match || match[1] === '_No response_' || match[1] === 'Other') return;
+            const match = body.match(/(?:^|\n)### Subsystem\n\n(.+)(?:\n\n|\n?$)/);
+            if (!match) return;
 
-            // The issue body is editable. Only use labels from the repository.
-            const { data } = await github.rest.repos.getContent({
-              ...context.repo,
-              path: '.github/subsystem-labels.json',
-              ref: context.sha,
-            });
-            const subsystems = JSON.parse(Buffer.from(data.content, 'base64').toString());
+            // The issue body is editable. Only accept options from the form.
+            const options = require('./subsystems.json');
+            const aliases = new Map([
+              ['bench', 'benchmark'],
+              ['Intl', 'i18n-api'],
+              ['node:test', 'test_runner'],
+              ['node:v8', 'v8 module'],
+              ['sea', 'single-executable'],
+              ['stream/web', 'web streams'],
+              ['V8 engine', 'v8 engine'],
+              ['worker_threads', 'worker'],
+            ]);
             const selected = new Set(match[1].split(',').map((name) => name.trim()));
-            const labels = subsystems
-              .filter(({ issue, label }) => issue && selected.has(issue === true ? label : issue))
-              .map(({ label }) => label);
+            const labels = options
+              .filter((name) => name !== 'Other' && selected.has(name))
+              .map((name) => aliases.get(name) ?? name);
             if (!labels.length) return;
 
             await github.rest.issues.addLabels({

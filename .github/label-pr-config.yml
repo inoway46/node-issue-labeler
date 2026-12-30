@@ -187,7 +187,6 @@ exlusiveLabels:
 
   /^benchmark\//: benchmark, performance
 
-# Generated from .github/subsystem-labels.json by tools/update-subsystem-labels.mjs.
 allJsSubSystems:
   - assert
   - async_hooks
@@ -202,13 +201,13 @@ allJsSubSystems:
   - diagnostics_channel
   - dns
   - domain
-  - esm
   - events
+  - esm
   - ffi
   - fs
   - http
-  - http2
   - https
+  - http2
   - inspector
   - module
   - net

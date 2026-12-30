@@ -30,7 +30,7 @@ body:
         You can select multiple subsystems. Reopen the dropdown to add another.
         If a subsystem is missing, select Other and name it below.
       multiple: true
-      # Generated from .github/subsystem-labels.json by tools/update-subsystem-labels.mjs.
+      # Use GitHub label names or define aliases in .github/workflows/label-bug-report.yml.
       options:
         - addons
         - assert
