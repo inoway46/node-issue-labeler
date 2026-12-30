@@ -27,7 +27,7 @@ body:
     attributes:
       label: Subsystem
       description: >
-        **You can select multiple subsystems.** Reopen the dropdown to add another.
+        You can select multiple subsystems. Reopen the dropdown to add another.
         If a subsystem is missing, select Other and name it below.
       multiple: true
       # Generated from .github/subsystem-labels.json by tools/update-subsystem-labels.mjs.
