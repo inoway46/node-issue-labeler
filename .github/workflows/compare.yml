@@ -1,0 +1,29 @@
+# Sandbox only. No pull requests or label writes.
+name: Compare PR labels
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: nodejs/node-pr-labeler
+          ref: dfe5eb3b099a487644e32567a482744620876ab3
+          path: labeler
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - run: npm ci --prefix labeler --ignore-scripts --omit=dev --no-audit
+      - run: node checks/compare.cjs "$GITHUB_WORKSPACE/labeler/lib/resolve-labels.js"
