@@ -26,7 +26,9 @@ body:
   - type: dropdown
     attributes:
       label: Subsystem
-      description: If known, select the affected subsystems. Select Other if a subsystem is missing.
+      description: >
+        **You can select multiple subsystems.** Reopen the dropdown to add another.
+        If a subsystem is missing, select Other and name it below.
       multiple: true
       # Generated from .github/subsystem-labels.json by tools/update-subsystem-labels.mjs.
       options:
